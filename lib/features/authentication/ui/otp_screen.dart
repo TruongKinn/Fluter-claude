@@ -37,7 +37,8 @@ class _OtpScreenState extends ConsumerState<OtpScreen> {
   @override
   void initState() {
     super.initState();
-    otpController = TextEditingController();
+    otpController = TextEditingController()
+      ..addListener(() => setState(() {}));
     startTimer();
   }
 

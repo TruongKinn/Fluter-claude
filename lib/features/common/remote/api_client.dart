@@ -36,7 +36,7 @@ class ApiClient {
 
   void _setupInterceptors() {
     _dio.interceptors.addAll([
-      _LoggingInterceptor(),
+      if (kDebugMode) _LoggingInterceptor(),
       _ErrorInterceptor(),
     ]);
   }

@@ -13,7 +13,7 @@ import '../state/premium_state.dart';
 
 part 'premium_view_model.g.dart';
 
-final List<Benefit> benefits = [
+List<Benefit> get benefits => [
   Benefit(
     icon: HugeIcon(icon: HugeIcons.strokeRoundedAlert01, color: AppColors.mono0),
     title: LocaleKeys.benefitTitle1.tr(),
@@ -31,7 +31,7 @@ final List<Benefit> benefits = [
   ),
 ];
 
-final List<Product> defaultProducts = [
+List<Product> get defaultProducts => [
   Product(
     title: LocaleKeys.monthly.tr(),
     description: LocaleKeys.monthlyDescription.tr(),

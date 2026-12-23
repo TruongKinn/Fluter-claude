@@ -21,4 +21,10 @@ abstract class Env {
 
   @EnviedField(varName: 'REVENUE_CAT_APP_STORE', obfuscate: true)
   static final String revenueCatAppStore = _Env.revenueCatAppStore;
+
+  static bool get hasSupabase =>
+      supabaseUrl.isNotEmpty && supabaseAnonKey.isNotEmpty;
+
+  static bool get hasRevenueCat =>
+      revenueCatPlayStore.isNotEmpty || revenueCatAppStore.isNotEmpty;
 }

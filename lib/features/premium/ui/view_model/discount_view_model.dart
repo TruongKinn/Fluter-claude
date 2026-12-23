@@ -10,7 +10,7 @@ import '../state/discount_state.dart';
 
 part 'discount_view_model.g.dart';
 
-final Product defaultAnnualProduct = Product(
+Product get defaultAnnualProduct => Product(
   title: LocaleKeys.annual.tr(),
   description: LocaleKeys.annualDescription.tr(),
   currentPrice: '\$19.99',

@@ -1,10 +1,13 @@
 import 'dart:convert';
 
+import 'package:flutter/foundation.dart';
+import 'package:flutter/services.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../../constants/constants.dart';
+import '../../../environment/env.dart';
 import '../../../features/profile/model/profile.dart';
 import '../../../main.dart';
 import '../../../utils/utils.dart';
@@ -20,43 +23,31 @@ ProfileRepository profileRepository(Ref ref) {
 class ProfileRepository {
   const ProfileRepository();
 
+  /// The profile is stored on the device; premium status comes from RevenueCat.
   Future<Profile?> get() async {
-    // TODO: temporary get profile from local
     final prefs = await SharedPreferences.getInstance();
     final profileStr = prefs.getString(Constants.profileKey);
-    if (profileStr == null) return null;
+    var profile = profileStr == null
+        ? const Profile()
+        : Profile.fromJson(jsonDecode(profileStr));
+    if (!Env.hasRevenueCat) return profile;
 
-    final fakeProfile = Profile.fromJson(jsonDecode(profileStr));
-    return fakeProfile;
-    // END TODO
-
-    final userId = supabase.auth.currentUser?.id;
-    Profile profile = Profile();
-    CustomerInfo? customerInfo;
-
-    if (userId == null) {
-      // Guest user
-      customerInfo = await Purchases.getCustomerInfo();
-    } else {
-      // Verified user
-      final data = await supabase
-          .from(Constants.supabaseProfileTable)
-          .select()
-          .eq('id', userId)
-          .single();
-      profile = Profile.fromJson(data);
-
-      final logInResult = await Purchases.logIn(userId);
-      customerInfo = logInResult.customerInfo;
+    try {
+      final userId = supabase.auth.currentUser?.id;
+      final customerInfo = userId == null
+          ? await Purchases.getCustomerInfo()
+          : (await Purchases.logIn(userId)).customerInfo;
+      final premiumInfo =
+          _extractPremiumInfo(customerInfo.entitlements.active);
+      await setIsPremiumUser(premiumInfo.isPremium);
+      profile = profile.copyWith(
+        expiryDatePremium: premiumInfo.expiryDate,
+        isLifetimePremium: premiumInfo.isLifetime,
+      );
+    } on PlatformException catch (e) {
+      debugPrint('${Constants.tag} [ProfileRepository.get] ${e.message}');
     }
-
-    final premiumInfo = _extractPremiumInfo(customerInfo.entitlements.active);
-    await setIsPremiumUser(premiumInfo.isPremium);
-
-    return profile.copyWith(
-      expiryDatePremium: premiumInfo.expiryDate,
-      isLifetimePremium: premiumInfo.isLifetime,
-    );
+    return profile;
   }
 
   PremiumInfo _extractPremiumInfo(Map<String, EntitlementInfo> entitlements) {
@@ -81,34 +72,8 @@ class ProfileRepository {
   }
 
   Future<void> update(Profile profile) async {
-    // TODO: temporary save profile to local
     final prefs = await SharedPreferences.getInstance();
-    prefs.setString(Constants.profileKey, jsonEncode(profile.toJson()));
-    return;
-
-    final userId = profile.id;
-    if (userId == null) return;
-    try {
-      await supabase
-          .from(Constants.supabaseProfileTable)
-          .update({
-            if (profile.email != null) 'email': profile.email,
-            if (profile.name != null) 'name': profile.name,
-            if (profile.job != null) 'job': profile.job,
-            if (profile.avatar != null) 'avatar': profile.avatar,
-            if (profile.diamond != null) 'diamond': profile.diamond,
-            if (profile.expiryDatePremium != null)
-              'expiry_date_premium':
-                  profile.expiryDatePremium?.toIso8601String(),
-            if (profile.isLifetimePremium != null)
-              'is_lifetime_premium': profile.isLifetimePremium,
-            'updated_at': DateTime.now().toIso8601String(),
-          })
-          .eq('id', userId)
-          .select();
-    } catch (e) {
-      rethrow;
-    }
+    await prefs.setString(Constants.profileKey, jsonEncode(profile.toJson()));
   }
 
   Future<bool> wasShowOnboarding() async {

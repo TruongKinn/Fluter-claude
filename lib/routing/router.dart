@@ -97,6 +97,8 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
         path: Routes.otp,
+        redirect: (context, state) =>
+            state.extra is Map ? null : Routes.welcome,
         pageBuilder: (context, state) {
           final map = state.extra as Map?;
           return state.slidePage(
@@ -117,6 +119,8 @@ final GoRouter router = GoRouter(
     ),
     GoRoute(
       path: Routes.accountInformation,
+      redirect: (context, state) =>
+          state.extra is Profile ? null : Routes.main,
       pageBuilder: (context, state) {
         final profile = state.extra as Profile;
         return state.slidePage(AccountInfoScreen(originalProfile: profile));

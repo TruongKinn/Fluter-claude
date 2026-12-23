@@ -1,9 +1,7 @@
 import 'package:easy_localization/easy_localization.dart';
-import 'package:flutter/material.dart';
 import 'package:riverpod_annotation/riverpod_annotation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../../constants/constants.dart';
 import '../../../../features/profile/ui/view_model/profile_view_model.dart';
 import '../../../../generated/locale_keys.g.dart';
 import '../../repository/authentication_repository.dart';
@@ -78,16 +76,12 @@ class AuthenticationViewModel extends _$AuthenticationViewModel {
 
   void handleResult(AsyncValue result) async {
     if (!ref.mounted) return;
-    debugPrint(
-        '${Constants.tag} [AuthenticationViewModel.handleResult] result: $result');
     if (result is AsyncError) {
       state = AsyncError(result.error.toString(), StackTrace.current);
       return;
     }
 
     final AuthResponse? authResponse = result.value;
-    debugPrint(
-        '${Constants.tag} [AuthenticationViewModel.handleResult] authResponse: ${authResponse?.user?.toJson()}');
     if (authResponse == null) {
       state = AsyncError(LocaleKeys.unexpectedErrorOccurred.tr(), StackTrace.current);
       return;
@@ -102,7 +96,6 @@ class AuthenticationViewModel extends _$AuthenticationViewModel {
     if (authResponse.user != null) {
       updateProfile(authResponse.user!);
     }
-    _repository.setIsLogin(true);
     // END TODO
 
     state = AsyncData(

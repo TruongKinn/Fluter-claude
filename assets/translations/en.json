@@ -36,7 +36,6 @@
   "tryAgainAfter": "You can send another login link after {} seconds.",
   "resendOtp": "Resend OTP",
 
-  "menuHero": "Hero",
   "menuSetting": "Setting",
 
   "goodMorning": "Good Morning",
@@ -117,5 +116,28 @@
   "discountDescription": "50% off first year, then original price annually.\nCancel anytime.",
   "perYear": "/year",
   "hurryUp": "Hurry up! Your offer ends in {}",
-  "getOfferNow": "Get Offer Now"
+  "getOfferNow": "Get Offer Now",
+
+  "menuMonitor": "Projects",
+  "menuStudy": "Study",
+  "menuSnippets": "Snippets",
+  "monitorAdd": "Add project",
+  "monitorAddressHint": "owner/repo or https://…",
+  "monitorInvalidAddress": "Enter owner/repo or a full URL",
+  "statusUp": "Healthy",
+  "statusDown": "Failing",
+  "statusRunning": "Building",
+  "statusUnknown": "Unknown",
+  "statusChecking": "Checking…",
+  "studyProgress": "{} of {} known",
+  "studyTapToFlip": "Tap the card to flip",
+  "studyAgain": "Again",
+  "studyKnown": "I know it",
+  "snippetEdit": "Snippet",
+  "snippetTitle": "Title",
+  "snippetCode": "Code or command",
+  "snippetTags": "Tags",
+  "snippetSearch": "Search",
+  "snippetCopied": "Copied",
+  "backendNotConfigured": "Sign-in is not configured yet. Continue as guest."
 }

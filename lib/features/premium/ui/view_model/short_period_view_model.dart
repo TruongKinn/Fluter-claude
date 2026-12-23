@@ -10,7 +10,7 @@ import '../state/short_period_state.dart';
 
 part 'short_period_view_model.g.dart';
 
-final Product defaultWeeklyProduct = Product(
+Product get defaultWeeklyProduct => Product(
   title: LocaleKeys.weekly.tr(),
   description: LocaleKeys.weeklyDescription.tr(),
   currentPrice: '\$0.99',

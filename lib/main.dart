@@ -19,7 +19,7 @@ import 'utils/provider_observer.dart';
 
 Future<void> initPlatformState() async {
   try {
-    await Purchases.setLogLevel(LogLevel.debug);
+    await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
 
     final configuration = PurchasesConfiguration(
       Platform.isIOS ? Env.revenueCatAppStore : Env.revenueCatPlayStore,
@@ -48,15 +48,16 @@ void main() async {
 
   /// Supabase
   await Supabase.initialize(
-    url: Env.supabaseUrl,
-    anonKey: Env.supabaseAnonKey,
+    // Without keys the app still runs in guest mode.
+    url: Env.hasSupabase ? Env.supabaseUrl : 'https://not-configured.invalid',
+    anonKey: Env.hasSupabase ? Env.supabaseAnonKey : 'not-configured',
   );
 
   /// Mobile ads
   // MobileAds.instance.initialize();
 
   /// RevenueCat
-  // await initPlatformState();
+  if (Env.hasRevenueCat) await initPlatformState();
 
   /// Localization
   await EasyLocalization.ensureInitialized();

@@ -27,8 +27,7 @@ class AuthenticationRepository {
   const AuthenticationRepository();
 
   Future<void> signInWithMagicLink(String email) async {
-    // TODO: fake data
-    return;
+    _requireBackend();
 
     try {
       await supabase.auth.signInWithOtp(
@@ -47,19 +46,9 @@ class AuthenticationRepository {
     required String token,
     required bool isRegister,
   }) async {
-    try {
-      // TODO: fake data
-      return AuthResponse(
-        user: User(
-          id: '',
-          appMetadata: {},
-          userMetadata: {},
-          aud: '',
-          createdAt: '',
-          email: email,
-        ),
-      );
+    _requireBackend();
 
+    try {
       final result = await supabase.auth.verifyOTP(
         email: email,
         token: token,
@@ -74,17 +63,7 @@ class AuthenticationRepository {
   }
 
   Future<AuthResponse> signInWithGoogle() async {
-    // TODO: fake data
-    return AuthResponse(
-      user: User(
-        id: '',
-        appMetadata: {},
-        userMetadata: {},
-        aud: '',
-        createdAt: '',
-        email: 'henry@google.com',
-      ),
-    );
+    _requireBackend();
 
     try {
       const List<String> scopes = <String>[
@@ -123,17 +102,7 @@ class AuthenticationRepository {
   }
 
   Future<AuthResponse> signInWithApple() async {
-    // TODO: fake data
-    return AuthResponse(
-      user: User(
-        id: '',
-        appMetadata: {},
-        userMetadata: {},
-        aud: '',
-        createdAt: '',
-        email: 'henry@apple.com',
-      ),
-    );
+    _requireBackend();
 
     try {
       final rawNonce = supabase.auth.generateRawNonce();
@@ -166,13 +135,9 @@ class AuthenticationRepository {
   }
 
   Future<void> signOut() async {
-    // TODO: fake data
-    setIsLogin(false);
-    return;
-
     try {
       await supabase.auth.signOut();
-      Purchases.logOut();
+      if (Env.hasRevenueCat) await Purchases.logOut();
     } on AuthException catch (error) {
       throw Exception(error.message);
     } catch (error) {
@@ -180,19 +145,12 @@ class AuthenticationRepository {
     }
   }
 
-  Future<bool> isLogin() async {
-    // TODO: fake data, remove this when integrating real auth
-    final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(Constants.isLoginKey) ?? false;
-    // END TODO
+  Future<bool> isLogin() async => supabase.auth.currentUser != null;
 
-    return supabase.auth.currentUser != null;
-  }
-
-  // TODO: remove this when integrating real auth
-  Future<void> setIsLogin(bool value) async {
-    final prefs = await SharedPreferences.getInstance();
-    await prefs.setBool(Constants.isLoginKey, value);
+  void _requireBackend() {
+    if (!Env.hasSupabase) {
+      throw Exception(LocaleKeys.backendNotConfigured.tr());
+    }
   }
 
   Future<bool> isExistAccount() async {
@@ -204,7 +162,6 @@ class AuthenticationRepository {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setBool(Constants.isExistAccountKey, value);
   }
-  // END TODO
 
   Future<bool> isGuestMode() async {
     final prefs = await SharedPreferences.getInstance();

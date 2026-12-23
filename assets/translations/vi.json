@@ -36,7 +36,6 @@
   "tryAgainAfter": "Bạn có thể gửi một link đăng nhập khác sau {} giây.",
   "resendOtp": "Gửi lại OTP",
 
-  "menuHero": "Hero",
   "menuSetting": "Cài đặt",
 
   "goodMorning": "Chào buổi sáng",
@@ -117,5 +116,28 @@
   "discountDescription": "Giảm 50% năm đầu tiên, sau đó tính giá gốc hàng năm.\nHủy bất kỳ lúc nào.",
   "perYear": "/năm",
   "hurryUp": "Nhanh lên! Ưu đãi của bạn sẽ kết thúc sau {}",
-  "getOfferNow": "Nhận Ưu Đãi Ngay"
+  "getOfferNow": "Nhận Ưu Đãi Ngay",
+
+  "menuMonitor": "Dự án",
+  "menuStudy": "Học",
+  "menuSnippets": "Snippet",
+  "monitorAdd": "Thêm dự án",
+  "monitorAddressHint": "owner/repo hoặc https://…",
+  "monitorInvalidAddress": "Nhập owner/repo hoặc URL đầy đủ",
+  "statusUp": "Ổn định",
+  "statusDown": "Đang lỗi",
+  "statusRunning": "Đang build",
+  "statusUnknown": "Không xác định",
+  "statusChecking": "Đang kiểm tra…",
+  "studyProgress": "Đã thuộc {}/{}",
+  "studyTapToFlip": "Chạm vào thẻ để lật",
+  "studyAgain": "Học lại",
+  "studyKnown": "Đã thuộc",
+  "snippetEdit": "Snippet",
+  "snippetTitle": "Tiêu đề",
+  "snippetCode": "Code hoặc lệnh",
+  "snippetTags": "Thẻ",
+  "snippetSearch": "Tìm kiếm",
+  "snippetCopied": "Đã sao chép",
+  "backendNotConfigured": "Chưa cấu hình đăng nhập. Hãy dùng chế độ khách."
 }

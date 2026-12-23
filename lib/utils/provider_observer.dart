@@ -7,7 +7,7 @@ final class AppObserver extends ProviderObserver {
   @override
   void didAddProvider(ProviderObserverContext context, Object? value) {
     debugPrint(
-        '${Constants.tag} Provider ${context.provider.name} was initialized with $value');
+        '${Constants.tag} Provider ${context.provider.name} was initialized');
   }
 
   @override
@@ -22,7 +22,7 @@ final class AppObserver extends ProviderObserver {
     Object? newValue,
   ) {
     debugPrint(
-        '${Constants.tag} Provider ${context.provider.name} updated from $previousValue to $newValue');
+        '${Constants.tag} Provider ${context.provider.name} updated');
   }
 
   @override
