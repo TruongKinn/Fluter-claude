@@ -30,6 +30,21 @@ class ProfileRepository {
     var profile = profileStr == null
         ? const Profile()
         : Profile.fromJson(jsonDecode(profileStr));
+
+    final currentId = supabase.auth.currentUser?.id;
+    if (currentId != null) {
+      try {
+        final data = await supabase
+            .from(Constants.supabaseProfileTable)
+            .select()
+            .eq('id', currentId)
+            .maybeSingle();
+        if (data != null) profile = Profile.fromJson(data);
+      } catch (e) {
+        // Offline or table missing: keep the copy on the device.
+        debugPrint('${Constants.tag} [ProfileRepository.get] $e');
+      }
+    }
     if (!Env.hasRevenueCat) return profile;
 
     try {
@@ -74,6 +89,19 @@ class ProfileRepository {
   Future<void> update(Profile profile) async {
     final prefs = await SharedPreferences.getInstance();
     await prefs.setString(Constants.profileKey, jsonEncode(profile.toJson()));
+
+    final userId = supabase.auth.currentUser?.id;
+    if (userId == null) return;
+    // Premium columns are left out: the client must not grant itself premium.
+    await supabase.from(Constants.supabaseProfileTable).upsert({
+      'id': userId,
+      if (profile.email != null) 'email': profile.email,
+      if (profile.name != null) 'name': profile.name,
+      if (profile.job != null) 'job': profile.job,
+      if (profile.avatar != null) 'avatar': profile.avatar,
+      if (profile.diamond != null) 'diamond': profile.diamond,
+      'updated_at': DateTime.now().toIso8601String(),
+    });
   }
 
   Future<bool> wasShowOnboarding() async {

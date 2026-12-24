@@ -2,10 +2,15 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import 'package:hugeicons/hugeicons.dart';
+
 import '../../../extensions/build_context_extension.dart';
 import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../common/ui/widgets/material_ink_well.dart';
+import '../../hero_list/ui/hero_list_screen.dart';
+import '../../hero_list/ui/view_model/hero_count_provider.dart';
+import '../../hero_list/ui/view_model/hero_list_view_model.dart';
 import '../../monitor/ui/monitor_screen.dart';
 import '../../profile/ui/profile_screen.dart';
 import '../../snippets/ui/snippet_screen.dart';
@@ -13,6 +18,7 @@ import '../../study/ui/study_screen.dart';
 import '../model/main_tab.dart';
 
 const List<Widget> _screens = [
+  HeroListScreen(),
   MonitorScreen(),
   StudyScreen(),
   SnippetScreen(),
@@ -31,6 +37,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
 
   @override
   Widget build(BuildContext context) {
+    final count = ref.watch(heroCountProvider);
     return Scaffold(
       body: Stack(
         children: [
@@ -59,6 +66,39 @@ class _MainScreenState extends ConsumerState<MainScreen> {
                     ),
                   ),
                 ),
+                if (_currentTabIndex == MainTab.hero.index) ...[
+                const SizedBox(width: 8),
+                Container(
+                  decoration: BoxDecoration(
+                    color: context.secondaryWidgetColor,
+                    borderRadius: const BorderRadius.all(Radius.circular(48)),
+                  ),
+                  child: MaterialInkWell(
+                    radius: 48,
+                    onTap: () async {
+                      final randomHero =
+                          sampleHeroes[count % sampleHeroes.length];
+                      await ref
+                          .read(heroListViewModelProvider.notifier)
+                          .addHero(
+                            name: randomHero.name,
+                            description: randomHero.description,
+                            imageUrl: randomHero.imageUrl,
+                            power: randomHero.power,
+                          );
+                      ref.read(heroCountProvider.notifier).increment();
+                    },
+                    child: Padding(
+                      padding: const EdgeInsets.all(18),
+                      child: HugeIcon(
+                        icon: HugeIcons.strokeRoundedAdd01,
+                        color: AppColors.mono100,
+                        size: 32,
+                      ),
+                    ),
+                  ),
+                ),
+                ],
               ],
             ),
           ),
@@ -77,7 +117,7 @@ class _MainScreenState extends ConsumerState<MainScreen> {
         });
       },
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
         decoration: BoxDecoration(
           color: isSelected ? context.secondaryBackgroundColor : null,
           borderRadius: const BorderRadius.all(Radius.circular(24)),
