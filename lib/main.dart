@@ -12,11 +12,15 @@ import 'package:workmanager/workmanager.dart';
 
 import 'constants/constants.dart';
 import 'environment/env.dart';
-import 'extensions/build_context_extension.dart';
+import 'extensions/profile_extension.dart';
+import 'features/common/ui/providers/app_palette_provider.dart';
 import 'features/common/ui/providers/app_theme_mode_provider.dart';
 import 'features/common/ui/widgets/offline_container.dart';
 import 'features/monitor/background/monitor_background.dart';
+import 'features/profile/ui/view_model/profile_view_model.dart';
 import 'routing/router.dart';
+import 'theme/app_palette.dart';
+import 'theme/app_themes.dart';
 import 'utils/provider_observer.dart';
 
 Future<void> initPlatformState() async {
@@ -98,9 +102,23 @@ class MainApp extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final themeMode = ref.watch(appThemeModeProvider);
 
+    final paletteId = ref.watch(appPaletteProvider).value;
+    ref.listen(profileViewModelProvider, (_, next) {
+      if (next.value?.profile.isPremium == true) {
+        ref.read(appPaletteProvider.notifier).applyWanted();
+      }
+    });
+    // The profile is only needed to check that a premium theme is still paid.
+    bool? isPremium;
+    if (paletteById(paletteId).isPremium) {
+      final profile = ref.watch(profileViewModelProvider);
+      if (profile.hasValue) isPremium = profile.value?.profile.isPremium;
+    }
+    final palette = effectivePalette(paletteId, isPremium: isPremium);
+
     return MaterialApp.router(
-      theme: context.lightTheme,
-      darkTheme: context.darkTheme,
+      theme: buildAppTheme(palette, Brightness.light),
+      darkTheme: buildAppTheme(palette, Brightness.dark),
       themeMode: themeMode.value,
       localizationsDelegates: context.localizationDelegates,
       supportedLocales: context.supportedLocales,

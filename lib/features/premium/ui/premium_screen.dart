@@ -187,6 +187,8 @@ class _PremiumScreenState extends ConsumerState<PremiumScreen> {
                 mainAxisSize: MainAxisSize.min,
                 children: [
                   PrimaryButton(
+                    backgroundColor: AppColors.blueberry100,
+                    textColor: AppColors.mono0,
                     text: selectedIndex == 2
                         ? context.tr(LocaleKeys.continueText)
                         : context.tr(LocaleKeys.startFreeTrial),

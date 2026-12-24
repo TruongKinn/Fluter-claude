@@ -17,13 +17,16 @@ import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/global_loading.dart';
 import '../../authentication/ui/view_model/authentication_view_model.dart';
+import '../../common/ui/widgets/app_card.dart';
 import '../../common/ui/widgets/common_dialog.dart';
+import '../../common/ui/widgets/hero_card.dart';
+import '../../monitor/ui/monitor_actions.dart';
+import '../../premium/ui/premium_navigation.dart';
 import '../model/profile.dart';
 import 'view_model/profile_view_model.dart';
 import 'widgets/avatar.dart';
 import 'widgets/premium_info_button.dart';
 import 'widgets/profile_item.dart';
-import 'widgets/upgrade_premium_button.dart';
 
 class ProfileScreen extends ConsumerStatefulWidget {
   const ProfileScreen({super.key});
@@ -45,6 +48,8 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild on language change.
+    context.locale;
     final profile =
         ref.watch(profileViewModelProvider.select((it) => it.value?.profile));
     final dangerousColor =
@@ -54,54 +59,69 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       body: ListView(
         padding: EdgeInsets.fromLTRB(
           16,
-          MediaQuery.paddingOf(context).top + 48,
+          MediaQuery.paddingOf(context).top + 16,
           16,
-          128,
+          120,
         ),
         children: [
-          Container(
-            margin: EdgeInsets.symmetric(vertical: 16),
-            decoration: BoxDecoration(
-              color: context.secondaryWidgetColor,
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: Column(
+          AppCard(
+            child: Row(
               children: [
-                Transform.translate(
-                  offset: Offset(0, -48),
+                SizedBox(
+                  width: 56,
+                  height: 56,
+                  child: FittedBox(child: Avatar(url: profile?.avatar)),
+                ),
+                const SizedBox(width: 16),
+                Expanded(
                   child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      Avatar(url: profile?.avatar),
-                      const SizedBox(height: 16),
-                      Center(
-                        child: Text(
-                          profile?.name ?? Constants.defaultName,
-                          style: AppTheme.title24,
-                        ),
+                      Text(
+                        profile?.name ?? Constants.defaultName,
+                        style: AppTheme.title18,
                       ),
                       if (_isLogin)
-                        Center(
-                          child: Text(
-                            profile?.email ?? '',
-                            style: AppTheme.body14.copyWith(
-                              color: context.secondaryTextColor,
-                            ),
-                          ),
+                        Text(profile?.email ?? '', style: AppTheme.body14),
+                      Text(
+                        _isLogin
+                            ? LocaleKeys.profileSynced.tr()
+                            : LocaleKeys.profileGuest.tr(),
+                        style: AppTheme.body12.copyWith(
+                          color: context.secondaryTextColor,
                         ),
+                      ),
                     ],
                   ),
-                ),
-                Transform.translate(
-                  offset: Offset(0, -32),
-                  child: profile.isPremium
-                      ? PremiumInfoButton(
-                          expiryDate: profile?.expiryDatePremium,
-                        )
-                      : UpgradePremiumButton(),
                 ),
               ],
             ),
           ),
+          const SizedBox(height: 16),
+          if (profile.isPremium)
+            Center(
+              child: PremiumInfoButton(
+                expiryDate: profile?.expiryDatePremium,
+              ),
+            )
+          else
+            HeroCard(
+              onTap: _upgrade,
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    LocaleKeys.profileUpgrade.tr(),
+                    style: AppTheme.title18,
+                  ),
+                  Text(
+                    LocaleKeys.profileUpgradeDescription.tr(),
+                    style: AppTheme.body12,
+                  ),
+                ],
+              ),
+            ),
+          const SizedBox(height: 16),
           const SizedBox(height: 8),
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -136,8 +156,13 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
           ProfileItem(
             icon: HugeIcons.strokeRoundedCoinsSwap,
             text: LocaleKeys.language.tr(),
-            isLast: true,
             onTap: () => context.push(Routes.languages),
+          ),
+          ProfileItem(
+            icon: HugeIcons.strokeRoundedKey01,
+            text: LocaleKeys.monitorToken.tr(),
+            isLast: true,
+            onTap: () => editGitHubToken(context, ref),
           ),
           const SizedBox(height: 24),
           Padding(
@@ -215,6 +240,15 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         ],
       ),
     );
+  }
+
+  Future<void> _upgrade() async {
+    await context.push(Routes.premium);
+    if (!mounted) return;
+    final next = PremiumNavigation.pickAfterPremiumClose();
+    if (next != null) {
+      await PremiumNavigation.open(context, screen: next);
+    }
   }
 
   void _checkIsLogin() async {

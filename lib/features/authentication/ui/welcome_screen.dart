@@ -3,11 +3,9 @@ import 'dart:async';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:flutter_svg/svg.dart';
 import 'package:go_router/go_router.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
-import '../../../constants/assets.dart';
 import '../../../constants/constants.dart';
 import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
@@ -15,6 +13,7 @@ import '../../../main.dart';
 import '../../../routing/routes.dart';
 import '../../../theme/app_theme.dart';
 import '../../../utils/global_loading.dart';
+import '../../common/ui/widgets/hero_card.dart';
 import '../../premium/ui/premium_navigation.dart';
 import '../../profile/ui/view_model/profile_view_model.dart';
 import 'view_model/authentication_view_model.dart';
@@ -120,30 +119,43 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 16),
           child: Column(
             children: [
-              const SizedBox(height: 48),
-              Container(
-                alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  LocaleKeys.welcome.tr(),
-                  style: AppTheme.title32,
-                ),
-              ),
-              const SizedBox(height: 24),
-              Container(
-                alignment: Alignment.centerLeft,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                child: Text(
-                  LocaleKeys.welcomeDescription.tr(),
-                  style: AppTheme.body16,
-                ),
-              ),
               Expanded(
-                child: SvgPicture.asset(
-                  Assets.welcome,
-                  fit: BoxFit.fitWidth,
-                  alignment: Alignment.center,
-                  semanticsLabel: 'Welcome',
+                child: ListView(
+                  padding: const EdgeInsets.only(top: 48),
+                  children: [
+                    Text(
+                      '>_ devdeck',
+                      style: TextStyle(
+                        color: context.accentColor,
+                        fontFamily: 'monospace',
+                        fontWeight: FontWeight.w700,
+                      ),
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      LocaleKeys.welcomeHeadline.tr(),
+                      style: AppTheme.title32,
+                    ),
+                    const SizedBox(height: 16),
+                    Text(
+                      LocaleKeys.welcomeDescription.tr(),
+                      style: AppTheme.body16,
+                    ),
+                    const SizedBox(height: 24),
+                    HeroCard(
+                      child: Text(
+                        [
+                          LocaleKeys.welcomeSampleUp.tr(),
+                          LocaleKeys.welcomeSampleDown.tr(),
+                          LocaleKeys.welcomeSampleRunning.tr(),
+                        ].join('\n'),
+                        style: const TextStyle(
+                          fontFamily: 'monospace',
+                          height: 2,
+                        ),
+                      ),
+                    ),
+                  ],
                 ),
               ),
               const SizedBox(height: 16),

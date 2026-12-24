@@ -5,6 +5,7 @@ import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 import '../../common/local/json_list_store.dart';
+import '../model/monitor_record.dart';
 import '../model/monitor_target.dart';
 
 class MonitorRepository {
@@ -35,49 +36,61 @@ class MonitorRepository {
       ? _secure.delete(key: _tokenKey)
       : _secure.write(key: _tokenKey, value: token);
 
-  static const _statusKey = 'monitor_status_key';
+  // One key per target, so checks running in parallel do not overwrite
+  // each other.
+  static String _recordKey(String id) => 'monitor_record_$id';
 
-  Future<Map<String, String>> loadStatuses() async {
+  Future<MonitorRecord> loadRecord(String id) async {
     final prefs = await SharedPreferences.getInstance();
-    await prefs.reload();
-    return Map<String, String>.from(
-        jsonDecode(prefs.getString(_statusKey) ?? '{}') as Map);
+    final raw = prefs.getString(_recordKey(id));
+    return raw == null
+        ? const MonitorRecord()
+        : MonitorRecord.fromJson(jsonDecode(raw) as Map<String, dynamic>);
   }
 
-  Future<void> saveStatus(String id, MonitorStatus status) async {
-    // A failed lookup says nothing, so the last known result is kept.
-    if (status == MonitorStatus.unknown) return;
-    final statuses = await loadStatuses();
-    statuses[id] = status.name;
+  Future<MonitorRecord> record(String id, MonitorCheck check) async {
+    final next = (await loadRecord(id)).apply(check);
     final prefs = await SharedPreferences.getInstance();
-    await prefs.setString(_statusKey, jsonEncode(statuses));
+    await prefs.setString(_recordKey(id), jsonEncode(next.toJson()));
+    return next;
   }
 
-  Future<MonitorStatus> check(MonitorTarget target) async {
+  Future<void> removeRecord(String id) async {
+    final prefs = await SharedPreferences.getInstance();
+    await prefs.remove(_recordKey(id));
+  }
+
+  /// Picks up what the background task wrote since the app last looked.
+  Future<void> reload() async =>
+      (await SharedPreferences.getInstance()).reload();
+
+  Future<MonitorCheck> check(MonitorTarget target) async {
     try {
       if (target.type == MonitorType.website) {
         final response = await _dio.get<dynamic>(target.address);
         final code = response.statusCode ?? 0;
-        return code >= 200 && code < 400
+        return MonitorCheck(code >= 200 && code < 400
             ? MonitorStatus.up
-            : MonitorStatus.down;
+            : MonitorStatus.down);
       }
       final token = await readToken();
       final response = await _dio.get<dynamic>(
         'https://api.github.com/repos/${target.address}/actions/runs',
-        queryParameters: {'per_page': 1},
+        queryParameters: {'per_page': monitorHistoryLength},
         // The token goes to api.github.com only, never to watched websites.
         options: Options(
           headers: {if (token != null) 'Authorization': 'Bearer $token'},
         ),
       );
       // Private or missing repos and rate limits are not build failures.
-      if (response.statusCode != 200) return MonitorStatus.unknown;
-      return MonitorTarget.fromRuns(response.data as Map<String, dynamic>);
+      if (response.statusCode != 200) {
+        return const MonitorCheck(MonitorStatus.unknown);
+      }
+      return MonitorCheck.fromRuns(response.data as Map<String, dynamic>);
     } on DioException {
-      return target.type == MonitorType.website
+      return MonitorCheck(target.type == MonitorType.website
           ? MonitorStatus.down
-          : MonitorStatus.unknown;
+          : MonitorStatus.unknown);
     }
   }
 }

@@ -1,15 +1,15 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../common/ui/widgets/common_empty_data.dart';
 import '../../common/ui/widgets/common_header.dart';
-import '../../common/ui/widgets/form_dialog.dart';
 import '../model/snippet.dart';
+import 'snippet_actions.dart';
 import 'view_model/snippet_view_model.dart';
+import 'widgets/snippet_card.dart';
 
 class SnippetScreen extends ConsumerStatefulWidget {
   const SnippetScreen({super.key});
@@ -20,98 +20,57 @@ class SnippetScreen extends ConsumerStatefulWidget {
 
 class _SnippetScreenState extends ConsumerState<SnippetScreen> {
   String _query = '';
-
-  Future<void> _edit([Snippet? snippet]) async {
-    final values = await showDialog<List<String>>(
-      context: context,
-      builder: (_) => FormDialog(
-        title: LocaleKeys.snippetEdit.tr(),
-        fields: [
-          FormDialogField(LocaleKeys.snippetTitle.tr(),
-              initial: snippet?.title ?? ''),
-          FormDialogField(LocaleKeys.snippetCode.tr(),
-              initial: snippet?.code ?? '', maxLines: 6),
-          FormDialogField(LocaleKeys.snippetTags.tr(),
-              initial: snippet?.tags ?? ''),
-        ],
-      ),
-    );
-    if (values == null || !mounted) return;
-    if (values[0].isEmpty || values[1].isEmpty) {
-      context.showErrorSnackBar(LocaleKeys.validatorRequiredField.tr());
-      return;
-    }
-    await ref.read(snippetsProvider.notifier).save(Snippet(
-          id: snippet?.id ?? DateTime.now().microsecondsSinceEpoch.toString(),
-          title: values[0],
-          code: values[1],
-          tags: values[2],
-        ));
-  }
+  String? _tag;
 
   @override
   Widget build(BuildContext context) {
+    // Rebuild on language change.
+    context.locale;
     final all = ref.watch(snippetsProvider).value ?? [];
-    final items = all.where((s) => s.matches(_query)).toList();
+    final tags = {for (final s in all) ...s.tagList};
+    // The selected tag may have been deleted with its last snippet.
+    final tag = tags.contains(_tag) ? _tag : null;
+    final items = all
+        .where((s) =>
+            s.matches(_query) && (tag == null || s.tagList.contains(tag)))
+        .toList();
     return Scaffold(
       body: Column(
         children: [
           CommonHeader(
             header: LocaleKeys.menuSnippets.tr(),
             isShowBack: false,
-            action: IconButton(onPressed: _edit, icon: const Icon(Icons.add)),
-          ),
-          Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            child: TextField(
-              decoration: InputDecoration(
-                prefixIcon: const Icon(Icons.search),
-                hintText: LocaleKeys.snippetSearch.tr(),
-              ),
-              onChanged: (value) => setState(() => _query = value),
+            action: IconButton(
+              onPressed: () => editSnippet(context, ref),
+              icon: const Icon(Icons.add),
             ),
           ),
           Expanded(
             child: ListView(
-              padding: const EdgeInsets.fromLTRB(16, 8, 16, 120),
+              padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
               children: [
+                TextField(
+                  decoration: InputDecoration(
+                    prefixIcon: const Icon(Icons.search),
+                    hintText: LocaleKeys.snippetSearch.tr(),
+                  ),
+                  onChanged: (value) => setState(() => _query = value),
+                ),
+                const SizedBox(height: 8),
+                if (tags.isNotEmpty)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      _tagChip(null, LocaleKeys.filterAll.tr(), tag),
+                      for (final t in tags) _tagChip(t, t, tag),
+                    ],
+                  ),
+                const SizedBox(height: 8),
                 if (items.isEmpty) const CommonEmptyData(),
                 for (final snippet in items)
-                  Card(
-                    child: ListTile(
-                      title: Text(snippet.title),
-                      subtitle: Text(
-                        snippet.code,
-                        maxLines: 3,
-                        overflow: TextOverflow.ellipsis,
-                        style: const TextStyle(fontFamily: 'monospace'),
-                      ),
-                      onTap: () => _edit(snippet),
-                      trailing: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          IconButton(
-                            icon: const Icon(Icons.copy),
-                            onPressed: () async {
-                              await Clipboard.setData(
-                                  ClipboardData(text: snippet.code));
-                              if (!context.mounted) return;
-                              ScaffoldMessenger.of(context).showSnackBar(
-                                SnackBar(
-                                    content:
-                                        Text(LocaleKeys.snippetCopied.tr())),
-                              );
-                            },
-                          ),
-                          IconButton(
-                            icon: const Icon(Icons.delete_outline),
-                            onPressed: () => ref
-                                .read(snippetsProvider.notifier)
-                                .remove(snippet.id),
-                          ),
-                        ],
-                      ),
-                    ),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: SnippetCard(snippet, actions: _actions(snippet)),
                   ),
               ],
             ),
@@ -120,4 +79,34 @@ class _SnippetScreenState extends ConsumerState<SnippetScreen> {
       ),
     );
   }
+
+  Widget _tagChip(String? value, String label, String? selected) => ChoiceChip(
+        label: Text(label),
+        selected: selected == value,
+        onSelected: (_) => setState(() => _tag = value),
+      );
+
+  List<Widget> _actions(Snippet snippet) => [
+        IconButton(
+          tooltip: snippet.pinned
+              ? LocaleKeys.snippetUnpin.tr()
+              : LocaleKeys.snippetPin.tr(),
+          icon: Icon(
+              snippet.pinned ? Icons.push_pin : Icons.push_pin_outlined),
+          onPressed: () => ref
+              .read(snippetsProvider.notifier)
+              .save(snippet.copyWith(pinned: !snippet.pinned)),
+        ),
+        IconButton(
+          tooltip: LocaleKeys.edit.tr(),
+          icon: const Icon(Icons.edit_outlined),
+          onPressed: () => editSnippet(context, ref, snippet),
+        ),
+        IconButton(
+          tooltip: LocaleKeys.delete.tr(),
+          icon: Icon(Icons.delete_outline, color: context.skin.bad),
+          onPressed: () =>
+              ref.read(snippetsProvider.notifier).remove(snippet.id),
+        ),
+      ];
 }

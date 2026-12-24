@@ -2,6 +2,7 @@ import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../extensions/build_context_extension.dart';
 import '../../../generated/locale_keys.g.dart';
 import '../../../theme/app_theme.dart';
 import '../model/deck.dart';
@@ -63,12 +64,24 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
                     child: Center(
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(24),
-                        child: Text(
-                          _showAnswer
-                              ? card.answerFor(language)
-                              : card.questionFor(language),
-                          style: AppTheme.title20,
-                          textAlign: TextAlign.center,
+                        child: Column(
+                          children: [
+                            Text(
+                              _showAnswer
+                                  ? LocaleKeys.studyAnswerSide.tr()
+                                  : LocaleKeys.studyQuestionSide.tr(),
+                              style: AppTheme.title12
+                                  .copyWith(color: context.accentColor),
+                            ),
+                            const SizedBox(height: 16),
+                            Text(
+                              _showAnswer
+                                  ? card.answerFor(language)
+                                  : card.questionFor(language),
+                              style: AppTheme.title20,
+                              textAlign: TextAlign.center,
+                            ),
+                          ],
                         ),
                       ),
                     ),

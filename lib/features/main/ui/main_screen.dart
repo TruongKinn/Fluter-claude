@@ -1,139 +1,103 @@
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
-import 'package:flutter_riverpod/flutter_riverpod.dart';
-
-import 'package:hugeicons/hugeicons.dart';
 
 import '../../../extensions/build_context_extension.dart';
-import '../../../theme/app_colors.dart';
 import '../../../theme/app_theme.dart';
-import '../../common/ui/widgets/material_ink_well.dart';
-import '../../hero_list/ui/hero_list_screen.dart';
-import '../../hero_list/ui/view_model/hero_count_provider.dart';
-import '../../hero_list/ui/view_model/hero_list_view_model.dart';
+import '../../home/ui/home_screen.dart';
 import '../../monitor/ui/monitor_screen.dart';
 import '../../profile/ui/profile_screen.dart';
 import '../../snippets/ui/snippet_screen.dart';
 import '../../study/ui/study_screen.dart';
 import '../model/main_tab.dart';
 
-const List<Widget> _screens = [
-  HeroListScreen(),
-  MonitorScreen(),
-  StudyScreen(),
-  SnippetScreen(),
-  ProfileScreen(),
-];
-
-class MainScreen extends ConsumerStatefulWidget {
+class MainScreen extends StatefulWidget {
   const MainScreen({super.key});
 
   @override
-  ConsumerState createState() => _MainScreenState();
+  State<MainScreen> createState() => _MainScreenState();
 }
 
-class _MainScreenState extends ConsumerState<MainScreen> {
-  int _currentTabIndex = 0;
+class _MainScreenState extends State<MainScreen> {
+  MainTab _tab = MainTab.home;
+
+  void _select(MainTab tab) => setState(() => _tab = tab);
 
   @override
   Widget build(BuildContext context) {
-    final count = ref.watch(heroCountProvider);
     return Scaffold(
       body: Stack(
         children: [
           IndexedStack(
-            index: _currentTabIndex,
-            children: _screens,
+            index: _tab.index,
+            children: [
+              HomeScreen(onOpenProjects: () => _select(MainTab.monitor)),
+              const MonitorScreen(),
+              const StudyScreen(),
+              const SnippetScreen(),
+              const ProfileScreen(),
+            ],
           ),
           Positioned(
-            left: 24,
-            right: 24,
-            bottom: MediaQuery.paddingOf(context).bottom + 16,
-            child: Row(
-              children: [
-                Expanded(
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    decoration: BoxDecoration(
-                      color: context.secondaryWidgetColor,
-                      borderRadius: const BorderRadius.all(Radius.circular(48)),
-                    ),
-                    child: Row(
-                      mainAxisAlignment: MainAxisAlignment.spaceAround,
-                      children: MainTab.values
-                          .map((tab) => _buildNavItem(tab))
-                          .toList(),
-                    ),
-                  ),
-                ),
-                if (_currentTabIndex == MainTab.hero.index) ...[
-                const SizedBox(width: 8),
-                Container(
-                  decoration: BoxDecoration(
-                    color: context.secondaryWidgetColor,
-                    borderRadius: const BorderRadius.all(Radius.circular(48)),
-                  ),
-                  child: MaterialInkWell(
-                    radius: 48,
-                    onTap: () async {
-                      final randomHero =
-                          sampleHeroes[count % sampleHeroes.length];
-                      await ref
-                          .read(heroListViewModelProvider.notifier)
-                          .addHero(
-                            name: randomHero.name,
-                            description: randomHero.description,
-                            imageUrl: randomHero.imageUrl,
-                            power: randomHero.power,
-                          );
-                      ref.read(heroCountProvider.notifier).increment();
-                    },
-                    child: Padding(
-                      padding: const EdgeInsets.all(18),
-                      child: HugeIcon(
-                        icon: HugeIcons.strokeRoundedAdd01,
-                        color: AppColors.mono100,
-                        size: 32,
+            left: 16,
+            right: 16,
+            bottom: MediaQuery.paddingOf(context).bottom + 8,
+            child: Card(
+              child: Padding(
+                padding: const EdgeInsets.all(8),
+                child: Row(
+                  children: [
+                    for (final tab in MainTab.values)
+                      Expanded(
+                        child: _NavItem(
+                          tab: tab,
+                          selected: tab == _tab,
+                          onTap: () => _select(tab),
+                        ),
                       ),
-                    ),
-                  ),
+                  ],
                 ),
-                ],
-              ],
+              ),
             ),
           ),
         ],
       ),
     );
   }
+}
 
-  Widget _buildNavItem(MainTab tab) {
-    final isSelected = _currentTabIndex == tab.index;
-    return MaterialInkWell(
-      radius: 24,
-      onTap: () {
-        setState(() {
-          _currentTabIndex = tab.index;
-        });
-      },
+class _NavItem extends StatelessWidget {
+  const _NavItem({
+    required this.tab,
+    required this.selected,
+    required this.onTap,
+  });
+
+  final MainTab tab;
+  final bool selected;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final color = selected ? context.accentColor : context.secondaryTextColor;
+    return InkWell(
+      onTap: onTap,
+      borderRadius: BorderRadius.circular(16),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+        padding: const EdgeInsets.symmetric(vertical: 8),
         decoration: BoxDecoration(
-          color: isSelected ? context.secondaryBackgroundColor : null,
-          borderRadius: const BorderRadius.all(Radius.circular(24)),
+          color: selected
+              ? Theme.of(context).colorScheme.primaryContainer
+              : null,
+          borderRadius: BorderRadius.circular(16),
         ),
         child: Column(
           children: [
-            Icon(
-              tab.iconData,
-              color: isSelected ? AppColors.blueberry100 : null,
-            ),
-            const SizedBox(height: 4),
+            Icon(tab.iconData, color: color),
             Text(
               context.tr(tab.labelKey),
-              style: AppTheme.body12.copyWith(
-                color: isSelected ? AppColors.blueberry100 : null,
-              ),
+              style: AppTheme.title10.copyWith(color: color),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
           ],
         ),

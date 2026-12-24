@@ -39,7 +39,7 @@ class MonitorBackground {
   /// Checks every target and notifies about the ones that started failing.
   static Future<void> run() async {
     final repository = MonitorRepository();
-    final previous = await repository.loadStatuses();
+    await repository.reload();
     final notifications = FlutterLocalNotificationsPlugin();
     await notifications.initialize(
       settings: const InitializationSettings(
@@ -47,10 +47,11 @@ class MonitorBackground {
       ),
     );
     for (final target in await repository.load()) {
-      final status = await repository.check(target);
-      await repository.saveStatus(target.id, status);
-      if (status != MonitorStatus.down ||
-          previous[target.id] == MonitorStatus.down.name) {
+      final previous = (await repository.loadRecord(target.id)).status;
+      final check = await repository.check(target);
+      await repository.record(target.id, check);
+      if (check.status != MonitorStatus.down ||
+          previous == MonitorStatus.down) {
         continue;
       }
       await notifications.show(

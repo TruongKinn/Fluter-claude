@@ -192,6 +192,8 @@ class _DiscountScreenState extends ConsumerState<DiscountScreen> {
                   ),
                   const SizedBox(height: 24),
                   PrimaryButton(
+                    backgroundColor: AppColors.blueberry100,
+                    textColor: AppColors.mono0,
                     text: context.tr(LocaleKeys.getOfferNow),
                     onPressed: () =>
                         ref.read(discountViewModelProvider.notifier).purchase(),

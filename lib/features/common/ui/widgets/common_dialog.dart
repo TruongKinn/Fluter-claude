@@ -3,7 +3,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:go_router/go_router.dart';
 
 import '/extensions/build_context_extension.dart';
-import '/theme/app_colors.dart';
 import '/theme/app_theme.dart';
 import 'primary_button.dart';
 import 'secondary_button.dart';
@@ -13,7 +12,7 @@ class CommonDialog extends ConsumerWidget {
   final String content;
   final String primaryButtonLabel;
   final Function()? primaryButtonAction;
-  final Color primaryButtonBackground;
+  final Color? primaryButtonBackground;
   final String? secondaryButtonLabel;
   final Function()? secondaryButtonAction;
 
@@ -23,7 +22,7 @@ class CommonDialog extends ConsumerWidget {
     required this.content,
     required this.primaryButtonLabel,
     this.primaryButtonAction,
-    this.primaryButtonBackground = AppColors.blueberry100,
+    this.primaryButtonBackground,
     this.secondaryButtonLabel,
     this.secondaryButtonAction,
   });

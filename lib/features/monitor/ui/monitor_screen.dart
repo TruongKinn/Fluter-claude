@@ -4,19 +4,21 @@ import 'dart:io';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
-import 'package:go_router/go_router.dart';
 
 import '../../../extensions/build_context_extension.dart';
 import '../../../extensions/profile_extension.dart';
 import '../../../generated/locale_keys.g.dart';
-import '../../../routing/routes.dart';
+import '../../../theme/app_theme.dart';
+import '../../common/ui/widgets/app_card.dart';
 import '../../common/ui/widgets/common_empty_data.dart';
 import '../../common/ui/widgets/common_header.dart';
-import '../../common/ui/widgets/form_dialog.dart';
 import '../../profile/ui/view_model/profile_view_model.dart';
 import '../background/monitor_background.dart';
 import '../model/monitor_target.dart';
+import 'monitor_actions.dart';
+import 'monitor_detail_screen.dart';
 import 'view_model/monitor_view_model.dart';
+import 'widgets/monitor_status_view.dart';
 
 class MonitorScreen extends ConsumerStatefulWidget {
   const MonitorScreen({super.key});
@@ -28,6 +30,7 @@ class MonitorScreen extends ConsumerStatefulWidget {
 class _MonitorScreenState extends ConsumerState<MonitorScreen> {
   late final Timer _timer;
   bool _alerts = false;
+  MonitorStatus? _filter;
 
   @override
   void initState() {
@@ -48,54 +51,20 @@ class _MonitorScreenState extends ConsumerState<MonitorScreen> {
     super.dispose();
   }
 
-  Future<void> _toggleAlerts() async {
-    final value = await MonitorBackground.setEnabled(!_alerts);
+  Future<void> _toggleAlerts(bool enabled) async {
+    final value = await MonitorBackground.setEnabled(enabled);
     if (mounted) setState(() => _alerts = value);
-  }
-
-  Future<void> _editToken() async {
-    final values = await showDialog<List<String>>(
-      context: context,
-      builder: (_) => FormDialog(
-        title: LocaleKeys.monitorToken.tr(),
-        fields: [
-          FormDialogField(LocaleKeys.monitorTokenHint.tr(), obscure: true),
-        ],
-      ),
-    );
-    if (values == null) return;
-    await ref.read(monitorViewModelProvider.notifier).setToken(values.first);
-  }
-
-  Future<void> _add() async {
-    final count = ref.read(monitorViewModelProvider).value?.length ?? 0;
-    final isPremium =
-        ref.read(profileViewModelProvider).value?.profile.isPremium ?? false;
-    if (!isPremium && count >= freeMonitorLimit) {
-      context.push(Routes.premium);
-      return;
-    }
-    final values = await showDialog<List<String>>(
-      context: context,
-      builder: (_) => FormDialog(
-        title: LocaleKeys.monitorAdd.tr(),
-        fields: [FormDialogField(LocaleKeys.monitorAddressHint.tr())],
-      ),
-    );
-    if (values == null || !mounted) return;
-    final type = MonitorTarget.detect(values.first);
-    if (type == null) {
-      context.showErrorSnackBar(LocaleKeys.monitorInvalidAddress.tr());
-      return;
-    }
-    await ref
-        .read(monitorViewModelProvider.notifier)
-        .add(type, values.first);
   }
 
   @override
   Widget build(BuildContext context) {
-    final items = ref.watch(monitorViewModelProvider).value ?? [];
+    // Rebuild on language change.
+    context.locale;
+    final all = ref.watch(monitorViewModelProvider).value ?? [];
+    final items =
+        all.where((i) => _filter == null || i.status == _filter).toList();
+    final isPremium =
+        ref.watch(profileViewModelProvider).value?.profile.isPremium ?? false;
     return Scaffold(
       body: Column(
         children: [
@@ -105,16 +74,19 @@ class _MonitorScreenState extends ConsumerState<MonitorScreen> {
             action: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
-                if (Platform.isAndroid)
-                  IconButton(
-                    onPressed: _toggleAlerts,
-                    icon: Icon(_alerts
-                        ? Icons.notifications_active
-                        : Icons.notifications_off_outlined),
-                  ),
                 IconButton(
-                    onPressed: _editToken, icon: const Icon(Icons.key)),
-                IconButton(onPressed: _add, icon: const Icon(Icons.add)),
+                  onPressed: () => editGitHubToken(context, ref),
+                  icon: const Icon(Icons.key),
+                ),
+                IconButton(
+                  onPressed: () =>
+                      ref.read(monitorViewModelProvider.notifier).refresh(),
+                  icon: const Icon(Icons.refresh),
+                ),
+                IconButton(
+                  onPressed: () => addMonitorTarget(context, ref),
+                  icon: const Icon(Icons.add),
+                ),
               ],
             ),
           ),
@@ -126,21 +98,47 @@ class _MonitorScreenState extends ConsumerState<MonitorScreen> {
                 physics: const AlwaysScrollableScrollPhysics(),
                 padding: const EdgeInsets.fromLTRB(16, 0, 16, 120),
                 children: [
-                  if (items.isEmpty) const CommonEmptyData(),
-                  for (final item in items)
+                  Wrap(
+                    spacing: 8,
+                    children: [
+                      _filterChip(null, LocaleKeys.filterAll.tr()),
+                      for (final status in [
+                        MonitorStatus.up,
+                        MonitorStatus.down,
+                        MonitorStatus.running,
+                      ])
+                        _filterChip(status, statusLabel(status)),
+                    ],
+                  ),
+                  // Background checks exist on Android only.
+                  if (Platform.isAndroid)
                     Card(
-                      child: ListTile(
-                        leading: _statusIcon(item.status),
-                        title: Text(item.target.address),
-                        subtitle: Text(_statusLabel(item.status)),
-                        trailing: IconButton(
-                          icon: const Icon(Icons.delete_outline),
-                          onPressed: () => ref
-                              .read(monitorViewModelProvider.notifier)
-                              .remove(item.target.id),
-                        ),
+                      child: SwitchListTile(
+                        value: _alerts,
+                        onChanged: _toggleAlerts,
+                        title: Text(LocaleKeys.monitorAlerts.tr()),
+                        subtitle: Text(_alerts
+                            ? LocaleKeys.monitorAlertsOn.tr()
+                            : LocaleKeys.monitorAlertsOff.tr()),
                       ),
                     ),
+                  const SizedBox(height: 8),
+                  if (items.isEmpty) const CommonEmptyData(),
+                  for (final item in items)
+                    Padding(
+                      padding: const EdgeInsets.only(bottom: 8),
+                      child: _MonitorCard(item),
+                    ),
+                  const SizedBox(height: 8),
+                  Text(
+                    isPremium
+                        ? LocaleKeys.monitorQuotaPro.tr()
+                        : LocaleKeys.monitorQuotaFree
+                            .tr(args: ['${all.length}', '$freeMonitorLimit']),
+                    textAlign: TextAlign.center,
+                    style: AppTheme.body12
+                        .copyWith(color: context.secondaryTextColor),
+                  ),
                 ],
               ),
             ),
@@ -150,19 +148,67 @@ class _MonitorScreenState extends ConsumerState<MonitorScreen> {
     );
   }
 
-  Widget _statusIcon(MonitorStatus? status) => switch (status) {
-        MonitorStatus.up => const Icon(Icons.check_circle, color: Colors.green),
-        MonitorStatus.down => const Icon(Icons.error, color: Colors.red),
-        MonitorStatus.running => const Icon(Icons.sync, color: Colors.orange),
-        MonitorStatus.unknown => const Icon(Icons.help, color: Colors.grey),
-        null => const Icon(Icons.hourglass_empty),
-      };
-
-  String _statusLabel(MonitorStatus? status) => switch (status) {
-        MonitorStatus.up => LocaleKeys.statusUp.tr(),
-        MonitorStatus.down => LocaleKeys.statusDown.tr(),
-        MonitorStatus.running => LocaleKeys.statusRunning.tr(),
-        MonitorStatus.unknown => LocaleKeys.statusUnknown.tr(),
-        null => LocaleKeys.statusChecking.tr(),
-      };
+  Widget _filterChip(MonitorStatus? status, String label) => ChoiceChip(
+        label: Text(label),
+        selected: _filter == status,
+        onSelected: (_) => setState(() => _filter = status),
+      );
 }
+
+class _MonitorCard extends StatelessWidget {
+  const _MonitorCard(this.item);
+
+  final MonitorItem item;
+
+  @override
+  Widget build(BuildContext context) {
+    return AppCard(
+      onTap: () => Navigator.of(context).push(MaterialPageRoute<void>(
+        builder: (_) => MonitorDetailScreen(id: item.target.id),
+      )),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Row(
+            children: [
+              StatusDot(item.status),
+              const SizedBox(width: 8),
+              Expanded(
+                child: Text(
+                  item.target.address,
+                  style: AppTheme.title14,
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              const SizedBox(width: 8),
+              Text(
+                statusLabel(item.status),
+                style: AppTheme.title12
+                    .copyWith(color: statusColor(context, item.status)),
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  monitorSubtitle(item),
+                  style: AppTheme.body12
+                      .copyWith(color: context.secondaryTextColor),
+                  overflow: TextOverflow.ellipsis,
+                ),
+              ),
+              HistoryBars(item.record.history),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+String monitorSubtitle(MonitorItem item) =>
+    item.target.type == MonitorType.website
+        ? LocaleKeys.monitorWebsite.tr()
+        : item.record.branch ?? 'GitHub';

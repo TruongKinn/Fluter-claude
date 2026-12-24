@@ -184,6 +184,8 @@ class _ShortPeriodScreenState extends ConsumerState<ShortPeriodScreen> {
                   ),
                   const SizedBox(height: 24),
                   PrimaryButton(
+                    backgroundColor: AppColors.blueberry100,
+                    textColor: AppColors.mono0,
                     text: context.tr(LocaleKeys.getOfferNow),
                     onPressed: () => ref
                         .read(shortPeriodViewModelProvider.notifier)

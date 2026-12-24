@@ -2,51 +2,28 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 
 import '../features/common/ui/widgets/custom_snack_bar.dart';
-import '../theme/app_colors.dart';
+import '../theme/app_themes.dart';
 
 extension ThemeModeExtension on BuildContext {
   bool get isDarkMode => Theme.of(this).brightness == Brightness.dark;
 
-  Color get primaryBackgroundColor =>
-      isDarkMode ? AppColors.mono100 : AppColors.mono0;
+  AppSkin get skin => Theme.of(this).extension<AppSkin>()!;
 
-  Color get secondaryBackgroundColor =>
-      isDarkMode ? AppColors.mono100 : AppColors.whiteBg;
+  Color get accentColor => Theme.of(this).colorScheme.primary;
 
-  Color get secondaryWidgetColor =>
-      isDarkMode ? AppColors.mono90 : AppColors.mono0;
+  Color get onAccentColor => Theme.of(this).colorScheme.onPrimary;
 
-  Color get primaryTextColor =>
-      isDarkMode ? AppColors.mono20 : AppColors.mono100;
+  Color get primaryBackgroundColor => skin.colors.bg;
 
-  Color get secondaryTextColor =>
-      isDarkMode ? AppColors.mono40 : AppColors.mono80;
+  Color get secondaryBackgroundColor => skin.colors.bg;
 
-  Color get dividerColor => isDarkMode ? AppColors.mono80 : AppColors.mono20;
+  Color get secondaryWidgetColor => skin.colors.card;
 
-  ThemeData get lightTheme => ThemeData.light().copyWith(
-        scaffoldBackgroundColor: AppColors.mono0,
-        colorScheme: Theme.of(this).colorScheme.copyWith(
-              brightness: Brightness.light,
-              primary: AppColors.blueberry100,
-              error: AppColors.rambutan100,
-            ),
-        textTheme: Theme.of(this).textTheme.apply(
-              bodyColor: AppColors.mono100,
-            ),
-      );
+  Color get primaryTextColor => skin.colors.fg;
 
-  ThemeData get darkTheme => ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: AppColors.mono100,
-        colorScheme: Theme.of(this).colorScheme.copyWith(
-              brightness: Brightness.dark,
-              primary: AppColors.blueberry100,
-              error: AppColors.rambutan100,
-            ),
-        textTheme: Theme.of(this).textTheme.apply(
-              bodyColor: AppColors.mono20,
-            ),
-      );
+  Color get secondaryTextColor => skin.colors.sub;
+
+  Color get dividerColor => skin.colors.line;
 
   void showSuccessSnackBar(String text, {SnackBarAction? action}) {
     ScaffoldMessenger.of(this).showSnackBar(

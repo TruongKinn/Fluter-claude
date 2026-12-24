@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 
+import '/extensions/build_context_extension.dart';
 import '/theme/app_colors.dart';
 import '/theme/app_theme.dart';
 import 'material_ink_well.dart';
@@ -26,8 +27,8 @@ class PrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final txtColor = textColor ?? AppColors.mono0;
-    final bgColor = backgroundColor ?? AppColors.blueberry100;
+    final txtColor = textColor ?? context.onAccentColor;
+    final bgColor = backgroundColor ?? context.accentColor;
     return Container(
       height: 48,
       decoration: BoxDecoration(
