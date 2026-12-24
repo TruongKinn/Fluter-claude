@@ -147,5 +147,6 @@
   "studyQuestion": "Câu hỏi",
   "studyAnswer": "Câu trả lời",
   "monitorToken": "GitHub token",
-  "monitorTokenHint": "Token chỉ đọc; để trống để xóa"
+  "monitorTokenHint": "Token chỉ đọc; để trống để xóa",
+  "signInWithEmail": "Đăng nhập bằng email"
 }

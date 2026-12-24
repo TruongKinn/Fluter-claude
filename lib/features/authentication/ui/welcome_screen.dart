@@ -150,6 +150,10 @@ class _WelcomeScreenState extends ConsumerState<WelcomeScreen> {
               const SocialSignIn(),
               const SizedBox(height: 8),
               ContinueAsGuest(onClick: _logInAsGuest),
+              TextButton(
+                onPressed: () => context.push(Routes.login),
+                child: Text(LocaleKeys.signInWithEmail.tr()),
+              ),
               const SizedBox(height: 8),
               const SignInAgreement(),
               const SizedBox(height: 16),

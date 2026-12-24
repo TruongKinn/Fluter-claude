@@ -147,5 +147,6 @@
   "studyQuestion": "Question",
   "studyAnswer": "Answer",
   "monitorToken": "GitHub token",
-  "monitorTokenHint": "Read-only token; empty to remove"
+  "monitorTokenHint": "Read-only token; empty to remove",
+  "signInWithEmail": "Sign in with email"
 }
