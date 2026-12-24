@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -13,6 +14,7 @@ import '../../common/ui/widgets/common_empty_data.dart';
 import '../../common/ui/widgets/common_header.dart';
 import '../../common/ui/widgets/form_dialog.dart';
 import '../../profile/ui/view_model/profile_view_model.dart';
+import '../background/monitor_background.dart';
 import '../model/monitor_target.dart';
 import 'view_model/monitor_view_model.dart';
 
@@ -25,10 +27,14 @@ class MonitorScreen extends ConsumerStatefulWidget {
 
 class _MonitorScreenState extends ConsumerState<MonitorScreen> {
   late final Timer _timer;
+  bool _alerts = false;
 
   @override
   void initState() {
     super.initState();
+    MonitorBackground.isEnabled().then((value) {
+      if (mounted) setState(() => _alerts = value);
+    });
     // Only while the app is running. 15 min keeps within GitHub's rate limit.
     _timer = Timer.periodic(
       const Duration(minutes: 15),
@@ -40,6 +46,25 @@ class _MonitorScreenState extends ConsumerState<MonitorScreen> {
   void dispose() {
     _timer.cancel();
     super.dispose();
+  }
+
+  Future<void> _toggleAlerts() async {
+    final value = await MonitorBackground.setEnabled(!_alerts);
+    if (mounted) setState(() => _alerts = value);
+  }
+
+  Future<void> _editToken() async {
+    final values = await showDialog<List<String>>(
+      context: context,
+      builder: (_) => FormDialog(
+        title: LocaleKeys.monitorToken.tr(),
+        fields: [
+          FormDialogField(LocaleKeys.monitorTokenHint.tr(), obscure: true),
+        ],
+      ),
+    );
+    if (values == null) return;
+    await ref.read(monitorViewModelProvider.notifier).setToken(values.first);
   }
 
   Future<void> _add() async {
@@ -77,7 +102,21 @@ class _MonitorScreenState extends ConsumerState<MonitorScreen> {
           CommonHeader(
             header: LocaleKeys.menuMonitor.tr(),
             isShowBack: false,
-            action: IconButton(onPressed: _add, icon: const Icon(Icons.add)),
+            action: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                if (Platform.isAndroid)
+                  IconButton(
+                    onPressed: _toggleAlerts,
+                    icon: Icon(_alerts
+                        ? Icons.notifications_active
+                        : Icons.notifications_off_outlined),
+                  ),
+                IconButton(
+                    onPressed: _editToken, icon: const Icon(Icons.key)),
+                IconButton(onPressed: _add, icon: const Icon(Icons.add)),
+              ],
+            ),
           ),
           Expanded(
             child: RefreshIndicator(

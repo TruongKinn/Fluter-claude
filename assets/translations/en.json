@@ -12,8 +12,8 @@
   "validatorInvalidPhoneFormat": "Invalid phone number format",
   "validatorPasswordNotMatch": "Passwords do not match!",
 
-  "welcome": "Welcome to Flutter MVVM Riverpod!",
-  "welcomeDescription": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+  "welcome": "Welcome to DevDeck!",
+  "welcomeDescription": "Watch your builds, review what you learned and keep your snippets in one place.",
   "alreadyHaveAccount": "Already have an account?",
   "or": "or",
   "signIn": "Sign in",
@@ -140,5 +140,12 @@
   "snippetTags": "Tags",
   "snippetSearch": "Search",
   "snippetCopied": "Copied",
-  "backendNotConfigured": "Sign-in is not configured yet. Continue as guest."
+  "backendNotConfigured": "Sign-in is not configured yet. Continue as guest.",
+
+  "studyMyCards": "My cards",
+  "studyAddCard": "New card",
+  "studyQuestion": "Question",
+  "studyAnswer": "Answer",
+  "monitorToken": "GitHub token",
+  "monitorTokenHint": "Read-only token; empty to remove"
 }

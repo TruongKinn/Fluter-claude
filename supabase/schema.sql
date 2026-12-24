@@ -27,3 +27,18 @@ create policy "insert own profile" on public.profile
 
 create policy "update own profile" on public.profile
   for update using (auth.uid() = id) with check (auth.uid() = id);
+
+create table if not exists public.user_data (
+  user_id uuid not null references auth.users (id) on delete cascade,
+  key text not null,
+  value jsonb not null,
+  updated_at timestamptz not null default now(),
+  primary key (user_id, key)
+);
+
+alter table public.user_data enable row level security;
+revoke all on public.user_data from anon, authenticated;
+grant select, insert, update, delete on public.user_data to authenticated;
+
+create policy "own data" on public.user_data for all to authenticated
+  using (auth.uid() = user_id) with check (auth.uid() = user_id);

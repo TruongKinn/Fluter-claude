@@ -8,12 +8,14 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 // import 'package:google_mobile_ads/google_mobile_ads.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:workmanager/workmanager.dart';
 
 import 'constants/constants.dart';
 import 'environment/env.dart';
 import 'extensions/build_context_extension.dart';
 import 'features/common/ui/providers/app_theme_mode_provider.dart';
 import 'features/common/ui/widgets/offline_container.dart';
+import 'features/monitor/background/monitor_background.dart';
 import 'routing/router.dart';
 import 'utils/provider_observer.dart';
 
@@ -55,6 +57,10 @@ void main() async {
 
   /// Mobile ads
   // MobileAds.instance.initialize();
+
+  if (Platform.isAndroid) {
+    await Workmanager().initialize(monitorCallbackDispatcher);
+  }
 
   /// RevenueCat
   if (Env.hasRevenueCat) await initPlatformState();

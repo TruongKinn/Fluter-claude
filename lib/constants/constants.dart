@@ -3,17 +3,17 @@ class Constants {
 
   static const String tag = 'FMR';
 
-  static const String supabaseLoginCallback = 'com.areser.flutter_mvvm_riverpod://login-callback/';
+  static const String supabaseLoginCallback = 'com.truongkinn.devdeck://login-callback/';
   static const String supabaseProfileTable = 'profile';
   static const String googleEmailScope = 'email';
   static const String googleUserInfoScope = 'https://www.googleapis.com/auth/userinfo.profile';
   static const String defaultName = 'Guest';
-  static const String termsOfService = 'https://areser.net';
-  static const String privacyPolicy = 'https://areser.net';
-  static const String aboutUs = 'https://areser.net';
-  static const String appStore = 'https://apps.apple.com/developer/id1760383102';
-  static const String playStore = 'https://play.google.com/store/apps/developer?id=Areser+JSC';
-  static const String reportProblem = 'mailto:areserjsc@gmail.com?subject=Report a Problem';
+  static const String termsOfService = 'https://github.com/TruongKinn/Fluter-claude';
+  static const String privacyPolicy = 'https://github.com/TruongKinn/Fluter-claude';
+  static const String aboutUs = 'https://github.com/TruongKinn/Fluter-claude';
+  static const String appStore = 'https://github.com/TruongKinn/Fluter-claude';
+  static const String playStore = 'https://github.com/TruongKinn/Fluter-claude';
+  static const String reportProblem = 'https://github.com/TruongKinn/Fluter-claude/issues';
   static const String premium = 'premium';
   static const String premiumWeekly = '\$rc_weekly';
   static const String premiumMonthly = '\$rc_monthly';

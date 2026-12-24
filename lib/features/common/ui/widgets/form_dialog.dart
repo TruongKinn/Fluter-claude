@@ -4,11 +4,12 @@ import 'package:flutter/material.dart';
 import '../../../../generated/locale_keys.g.dart';
 
 class FormDialogField {
-  const FormDialogField(this.label, {this.initial = '', this.maxLines = 1});
+  const FormDialogField(this.label, {this.initial = '', this.maxLines = 1, this.obscure = false});
 
   final String label;
   final String initial;
   final int maxLines;
+  final bool obscure;
 }
 
 /// Returns the entered values in field order, or null when cancelled.
@@ -49,6 +50,7 @@ class _FormDialogState extends State<FormDialog> {
                 controller: _controllers[i],
                 maxLines: widget.fields[i].maxLines,
                 autocorrect: false,
+                obscureText: widget.fields[i].obscure,
                 decoration: InputDecoration(labelText: widget.fields[i].label),
               ),
           ],

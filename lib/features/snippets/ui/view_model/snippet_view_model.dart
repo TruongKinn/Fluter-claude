@@ -1,6 +1,7 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../common/local/json_list_store.dart';
+import '../../../common/ui/providers/auth_user_provider.dart';
 import '../../model/snippet.dart';
 
 final snippetsProvider =
@@ -10,8 +11,10 @@ class Snippets extends AsyncNotifier<List<Snippet>> {
   static const _store = JsonListStore('snippets_key');
 
   @override
-  Future<List<Snippet>> build() async =>
-      (await _store.read()).map(Snippet.fromJson).toList();
+  Future<List<Snippet>> build() async {
+    ref.watch(authUserIdProvider);
+    return (await _store.read()).map(Snippet.fromJson).toList();
+  }
 
   Future<void> save(Snippet snippet) async {
     final items = await future;

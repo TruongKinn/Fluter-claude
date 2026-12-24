@@ -20,6 +20,11 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
   int _index = 0;
   bool _showAnswer = false;
 
+  Future<void> _delete(String id) async {
+    await ref.read(myCardsProvider.notifier).remove(id);
+    if (mounted) Navigator.of(context).pop();
+  }
+
   Future<void> _next({required bool known}) async {
     final deck = widget.deck;
     final id = deck.cardId(_index);
@@ -33,10 +38,18 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
   @override
   Widget build(BuildContext context) {
     final card = widget.deck.cards[_index];
+    final language = context.locale.languageCode;
     return Scaffold(
       appBar: AppBar(
         title: Text(
             '${widget.deck.title} ${_index + 1}/${widget.deck.cards.length}'),
+        actions: [
+          if (card.id != null)
+            IconButton(
+              onPressed: () => _delete(card.id!),
+              icon: const Icon(Icons.delete_outline),
+            ),
+        ],
       ),
       body: SafeArea(
         child: Padding(
@@ -51,7 +64,9 @@ class _DeckScreenState extends ConsumerState<DeckScreen> {
                       child: SingleChildScrollView(
                         padding: const EdgeInsets.all(24),
                         child: Text(
-                          _showAnswer ? card.answer : card.question,
+                          _showAnswer
+                              ? card.answerFor(language)
+                              : card.questionFor(language),
                           style: AppTheme.title20,
                           textAlign: TextAlign.center,
                         ),

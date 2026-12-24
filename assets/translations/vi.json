@@ -12,8 +12,8 @@
   "validatorInvalidPhoneFormat": "Số điện thoại không hợp lệ",
   "validatorPasswordNotMatch": "Mật khẩu không trùng khớp!",
 
-  "welcome": "Xin chào đến với Flutter MVVM Riverpod!",
-  "welcomeDescription": "Lorem ipsum dolor sit amet, consectetur adipiscing elit, sed do eiusmod tempor incididunt ut labore.",
+  "welcome": "Chào mừng đến với DevDeck!",
+  "welcomeDescription": "Theo dõi build, ôn lại kiến thức và lưu snippet ở một nơi.",
   "alreadyHaveAccount": "Đã có tài khoản?",
   "or": "hoặc",
   "signIn": "Đăng nhập",
@@ -140,5 +140,12 @@
   "snippetTags": "Thẻ",
   "snippetSearch": "Tìm kiếm",
   "snippetCopied": "Đã sao chép",
-  "backendNotConfigured": "Chưa cấu hình đăng nhập. Hãy dùng chế độ khách."
+  "backendNotConfigured": "Chưa cấu hình đăng nhập. Hãy dùng chế độ khách.",
+
+  "studyMyCards": "Thẻ của tôi",
+  "studyAddCard": "Thẻ mới",
+  "studyQuestion": "Câu hỏi",
+  "studyAnswer": "Câu trả lời",
+  "monitorToken": "GitHub token",
+  "monitorTokenHint": "Token chỉ đọc; để trống để xóa"
 }

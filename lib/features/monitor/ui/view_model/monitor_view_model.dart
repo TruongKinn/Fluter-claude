@@ -1,5 +1,6 @@
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../common/ui/providers/auth_user_provider.dart';
 import '../../model/monitor_target.dart';
 import '../../repository/monitor_repository.dart';
 
@@ -23,6 +24,7 @@ class MonitorViewModel extends AsyncNotifier<List<MonitorItem>> {
 
   @override
   Future<List<MonitorItem>> build() async {
+    ref.watch(authUserIdProvider);
     final targets = await _repository.load();
     Future.microtask(refresh);
     return [for (final t in targets) MonitorItem(t, null)];
@@ -53,11 +55,17 @@ class MonitorViewModel extends AsyncNotifier<List<MonitorItem>> {
     await _save();
   }
 
+  Future<void> setToken(String token) async {
+    await _repository.saveToken(token);
+    await refresh();
+  }
+
   Future<void> _save() => _repository
       .save([for (final item in state.value ?? <MonitorItem>[]) item.target]);
 
   Future<void> _check(MonitorTarget target) async {
     final status = await _repository.check(target);
+    await _repository.saveStatus(target.id, status);
     if (!ref.mounted) return;
     // Items removed during the check stay removed.
     state = AsyncData([

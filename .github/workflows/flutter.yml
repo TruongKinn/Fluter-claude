@@ -30,6 +30,8 @@ jobs:
           channel: stable
           flutter-version: '3.50.1'
 
+      - run: cp .env.example .env
+
       - name: Install dependencies
         run: flutter pub get
 

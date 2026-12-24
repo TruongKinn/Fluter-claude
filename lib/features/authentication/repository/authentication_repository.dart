@@ -52,7 +52,7 @@ class AuthenticationRepository {
       final result = await supabase.auth.verifyOTP(
         email: email,
         token: token,
-        type: isRegister ? OtpType.signup : OtpType.magiclink,
+        type: OtpType.email,
       );
       return result;
     } on AuthException catch (error) {
