@@ -107,6 +107,12 @@ flutter:
     - assets/images/
     - assets/translations/
 
+  # Web preview only: stops the engine downloading Roboto from Google.
+  fonts:
+    - family: Roboto
+      fonts:
+        - asset: assets/google_fonts/Nunito-Regular.ttf
+
   # To add assets to your application, add an assets section, like this:
   # assets:
   #   - images/a_dot_burr.jpeg

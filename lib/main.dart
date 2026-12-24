@@ -1,4 +1,3 @@
-import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/foundation.dart';
@@ -28,7 +27,7 @@ Future<void> initPlatformState() async {
     await Purchases.setLogLevel(kDebugMode ? LogLevel.debug : LogLevel.error);
 
     final configuration = PurchasesConfiguration(
-      Platform.isIOS ? Env.revenueCatAppStore : Env.revenueCatPlayStore,
+      (defaultTargetPlatform == TargetPlatform.iOS) ? Env.revenueCatAppStore : Env.revenueCatPlayStore,
     );
     await Purchases.configure(configuration);
   } on PlatformException catch (e) {
@@ -62,7 +61,7 @@ void main() async {
   /// Mobile ads
   // MobileAds.instance.initialize();
 
-  if (Platform.isAndroid) {
+  if ((!kIsWeb && defaultTargetPlatform == TargetPlatform.android)) {
     await Workmanager().initialize(monitorCallbackDispatcher);
   }
 

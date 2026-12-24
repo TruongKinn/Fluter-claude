@@ -1,3 +1,4 @@
+import 'package:flutter/foundation.dart';
 import 'dart:io';
 
 import 'package:cached_network_image/cached_network_image.dart';
@@ -32,7 +33,7 @@ class Avatar extends StatelessWidget {
       return CachedNetworkImageProvider(url.orEmpty());
     }
 
-    if (File(url!).existsSync()) {
+    if (!kIsWeb && File(url!).existsSync()) {
       return FileImage(File(url!));
     }
 

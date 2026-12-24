@@ -1,5 +1,5 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:connectivity_plus/connectivity_plus.dart';
 import 'package:easy_localization/easy_localization.dart';
@@ -38,7 +38,7 @@ class _OfflineContainerState extends ConsumerState<OfflineContainer> {
   }
 
   void _updateConnectionStatus(List<ConnectivityResult> result) {
-    if (Platform.isIOS) return;
+    if ((defaultTargetPlatform == TargetPlatform.iOS)) return;
 
     setState(() {
       _isOffline = result.contains(ConnectivityResult.none);

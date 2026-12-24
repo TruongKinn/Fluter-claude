@@ -1,4 +1,4 @@
-import 'dart:io';
+import 'package:flutter/foundation.dart';
 import 'dart:math';
 
 import 'package:flutter/material.dart';
@@ -21,7 +21,7 @@ class PremiumNavigation {
     Random? random,
     bool? isIOS,
   }) {
-    if (isIOS ?? Platform.isIOS) {
+    if (isIOS ?? (defaultTargetPlatform == TargetPlatform.iOS)) {
       return PremiumScreenOption.values[(random ?? Random()).nextInt(3)];
     }
     return PremiumScreenOption.premium;
@@ -35,7 +35,7 @@ class PremiumNavigation {
     Random? random,
     bool? isIOS,
   }) {
-    if (isIOS ?? Platform.isIOS) return null;
+    if (isIOS ?? (defaultTargetPlatform == TargetPlatform.iOS)) return null;
     return (random ?? Random()).nextBool()
         ? PremiumScreenOption.shortPeriod
         : PremiumScreenOption.discount;

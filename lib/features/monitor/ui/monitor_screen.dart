@@ -1,5 +1,5 @@
+import 'package:flutter/foundation.dart';
 import 'dart:async';
-import 'dart:io';
 
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
@@ -111,7 +111,7 @@ class _MonitorScreenState extends ConsumerState<MonitorScreen> {
                     ],
                   ),
                   // Background checks exist on Android only.
-                  if (Platform.isAndroid)
+                  if ((!kIsWeb && defaultTargetPlatform == TargetPlatform.android))
                     Card(
                       child: SwitchListTile(
                         value: _alerts,

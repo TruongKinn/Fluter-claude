@@ -1,5 +1,4 @@
-import 'dart:io';
-
+import 'package:flutter/foundation.dart';
 import 'package:easy_localization/easy_localization.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -193,7 +192,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             icon: HugeIcons.strokeRoundedStar,
             text: LocaleKeys.rateUs.tr(),
             onTap: () => context.tryLaunchUrl(
-                Platform.isIOS ? Constants.appStore : Constants.playStore),
+                (defaultTargetPlatform == TargetPlatform.iOS) ? Constants.appStore : Constants.playStore),
           ),
           ProfileItem(
             icon: HugeIcons.strokeRoundedSettingError04,
